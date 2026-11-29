@@ -1,170 +1,59 @@
 <p align="center">
-  <img src="assets/icons/rustudio-256.png" width="128" alt="rustudio icon">
+  <img src="assets/icons/rustudio-256.png" width="128" alt="VØID Studio icon">
 </p>
 
-<h1 align="center">rustudio</h1>
+<h1 align="center">VØID Studio</h1>
 
-<p align="center">
-  <a href="https://discord.gg/pdVZpADpWr"><img src="https://img.shields.io/badge/Discord-join%20the%20server-5865F2?logo=discord&logoColor=white" alt="Join the rustudio Discord"></a>
-</p>
+<p align="center">A native editor for Roblox place and model files, built with Rust.</p>
 
-**A native Linux/Windows/macOS/Android Roblox Studio, written in Rust.** Open, edit and save
-Roblox places, press Play and run them with real Luau, physics, characters
-and GUIs, without Wine — on a desktop, or on a phone or tablet with a touch
-screen, where Studio has never run.
+VØID Studio is a community-maintained project for opening, editing and testing
+Roblox places and models on desktop and Android. It includes a Luau runtime,
+physics, rendering, an Explorer, Properties, script editing, and Play mode.
 
-![Editing a place in rustudio](docs/images/editor.png)
-
-![Playing a test place in rustudio](docs/images/play-mode.png)
-
-![The rustudio home screen](docs/images/home.png)
-
-> This project is still early, so please please help!! Contributions are super welcome. Come hang out, ask for help or report bugs on the [Discord](https://discord.gg/pdVZpADpWr).
+> This project is independent and is not affiliated with, endorsed by, or
+> supported by Roblox Corporation. "Roblox" and "Roblox Studio" are trademarks
+> of Roblox Corporation.
 
 ## Features
 
-- **Editor:** Explorer, Properties, Output, script tabs, move/scale/rotate
-  tools, terrain brushes, pop-out panels, undo/redo, and Studio's menus and
-  shortcuts.
-- **Files:** `.rbxl` / `.rbxlx` places, `.rbxm` / `.rbxmx` models, and
-  Rojo/Argon-style project folders (File > Save as Project Folder…).
-- **File Sync:** attach a Rojo or Argon project to any open place, live Team
-  Create sessions included.
-- **Play / Run:** separate server and client, remotes, physics that follows
-  Studio's solver, R15/R6 characters, sounds, tweens, 2D and 3D GUIs, and
-  teleports between places of the same experience.
-- **Luau:** the real Luau VM with most of the engine API real games use
-  ([what's missing](docs/ENGINE-GAPS.md)).
-- **Rendering:** wgpu, with lighting, shadows, sky, atmosphere, materials,
-  meshes and terrain tuned against Studio, plus FBX import.
-- **Plugins and Toolbox:** Studio plugins run in the editor (local or from
-  the Creator Store), and the Toolbox searches the Creator Store and your
-  inventory.
-- **Roblox account:** open, save and publish your places, load assets and
-  avatars, use DataStores, and join Team Create.
-- **MCP server:** AI agents can read and edit an open place, run Luau, press
-  Play and send input (`rustudio mcp`).
-- **Profiler:** a MicroProfiler window (Ctrl+F6) and command-line captures
-  ([docs/PROFILING.md](docs/PROFILING.md)).
+- **Editor:** Explorer, Properties, Output, script tabs, transform tools,
+  terrain tools, undo/redo and keyboard shortcuts.
+- **Files:** open and save `.rbxl`, `.rbxlx`, `.rbxm` and `.rbxmx` files.
+- **Play mode:** Luau execution, physics, characters, sounds, tweens and GUIs.
+- **Rendering:** wgpu rendering with lighting, shadows, materials, meshes and terrain.
+- **Plugins and Toolbox:** editor plugins and Creator Store browsing.
+- **Roblox account:** account sign-in, place access, asset loading and Team Create.
+- **AI assistant:** optional Gemini-powered help for script drafting and game planning.
+- **MCP server:** tools for AI clients to inspect and work with an open place.
 
-## Install
+## Source
 
-Download the latest build from the
-[releases page](https://github.com/rippelz/rustudio/releases):
-
-- **Linux (x86_64):** extract the archive and run `./install.sh`. It installs
-  into `~/.local` and adds rustudio to your app launcher. Run it again from a
-  newer archive to upgrade; `./install.sh --uninstall` removes it.
-- **Windows (x64):** extract the ZIP and double-click `install.cmd` (no admin
-  rights needed), or run `rustudio.exe` directly as a portable copy.
-  `uninstall.cmd` in the install folder removes it.
-- **macOS 11+ (Apple Silicon and Intel):** unzip, move `rustudio.app` to
-  Applications, and the first time right-click it > **Open** (it isn't
-  notarized).
-
-Uninstalling keeps your projects, settings, sign-in and downloaded content.
-Downloaded copies check for updates on start (verified against the release's
-`SHA256SUMS`); set `RUSTUDIO_NO_UPDATE_CHECK=1` to turn that off.
-
-### Build from source
-
-You need Rust 1.95 or newer and a GPU with Vulkan or OpenGL (Metal on macOS).
-
-An Android APK (`rustudio-android-arm64-v8a.apk`; `x86_64` for the emulator)
-is on the releases page as well: install it with `adb install` or by opening
-it on the device. See [docs/ANDROID.md](docs/ANDROID.md).
+This repository is the maintained source for VØID Studio:
 
 ```sh
-git clone https://github.com/rippelz/rustudio
-cd rustudio
+git clone https://github.com/anonymoustools-crypto/V-id-studio.git
+cd V-id-studio
 cargo build --release
-./target/release/rustudio --demo           # sample scene
-./target/release/rustudio my_place.rbxl    # open a place
 ```
 
-On Linux, `./install.sh` builds and installs it for your user
-(`--no-build` installs an existing `target/release/rustudio`; `--help` for
-more). On macOS, `tools/macos/bundle.sh` builds the `.app`. The standalone
-player isn't in the downloads; build it with `cargo build -p rustudio-player`.
+For Android build requirements and device notes, see
+[`docs/ANDROID.md`](docs/ANDROID.md). For development and testing, see
+[`docs/DEVELOPING.md`](docs/DEVELOPING.md).
 
-### Studio content
+No public release package is advertised here. Build artifacts can be produced
+from this source using the repository's GitHub Actions workflows.
 
-On first launch rustudio downloads Roblox Studio's built-in content (default
-characters, player scripts, fonts, textures, sounds; about 60 MB) from
-Roblox's CDN. Run `rustudio --install-studio-content` to fetch or update it
-ahead of time. If you already have Studio installed (e.g. through
-[Vinegar](https://vinegarhq.org), or `RobloxStudio.app` on a Mac), rustudio
-can use that instead:
+## Documentation
 
-```sh
-export RUSTUDIO_STUDIO_DIR=~/.var/app/org.vinegarhq.Vinegar/data/vinegar/versions/version-XXXX
-```
+- [Android build and device notes](docs/ANDROID.md)
+- [Authentication and account handling](docs/AUTH.md)
+- [Development guide](docs/DEVELOPING.md)
+- [Engine gaps](docs/ENGINE-GAPS.md)
+- [Team Create](docs/TEAMCREATE.md)
+- [Profiling](docs/PROFILING.md)
 
-## Platforms
+## Third-party notices
 
-| Platform | Status |
-|---|---|
-| Linux x86_64 (Wayland or X11) | Supported |
-| Linux ARM64 | Should build; untested |
-| macOS 11+ (Apple Silicon and Intel) | Builds and runs (tested on Apple Silicon) |
-| Windows x86_64 (MSVC) | Builds and runs (tested on Windows 11) |
-| Android 7+ (arm64-v8a; x86_64 for the emulator) | Builds and runs (tested on Samsung Galaxy phones, Android 13); see [docs/ANDROID.md](docs/ANDROID.md) |
-
-CI builds and tests on Linux, Windows and macOS (ARM and Intel), and builds
-the Android APKs.
-
-- **Windows:** data and caches live in `%LOCALAPPDATA%\rustudio`, settings
-  in `%APPDATA%\rustudio`. Video playback is off, and native crashes don't
-  write a crash report (panics do).
-- **macOS:** data and settings live in `~/Library/Application Support/rustudio`,
-  caches in `~/Library/Caches/rustudio`. Shortcuts follow Studio for Mac.
-  Video playback needs `brew install libvpx opus`.
-- **Android:** the same editor inside a `NativeActivity`: the whole Studio
-  — Explorer, Properties, script editor, terrain, Play with the game's own
-  touch controls — driven by fingers (tap, hold-to-drag, two-finger camera,
-  long press for menus), with the soft keyboard typing through its own
-  input connection and a Cut / Copy / Paste bar above it. Places open from
-  the app's folder in shared storage (`Android/data/dev.rustudio.studio/
-  files`), from any Files app ("Open with"), or from Roblox when signed in;
-  Studio's content (the default character, the PlayerModule) is downloaded
-  at the first Play. Phones get the Automatic graphics quality and, under
-  View > GPU Driver, an opt-in Mesa Turnip / PanVK driver for Snapdragon
-  and Mali GPUs (off by default: faster on many phones, a crash on some). Crash reports
-  and logs are copied to `Download/rustudio/` (Help > Copy Logs to
-  Download). Install the APK from the releases page with `adb install` or
-  by opening it on the device.
-
-## Signing in
-
-Everything above works signed out. To open your own places or private
-assets, use the account button at the top right and choose **Sign in with
-your browser**, or paste your `.ROBLOSECURITY` cookie. rustudio keeps the
-session in your system keyring (the Keychain on macOS). See
-[docs/AUTH.md](docs/AUTH.md).
-
-## Docs
-
-- [DEVELOPING.md](docs/DEVELOPING.md): workspace layout, command-line options and tests
-- [ANDROID.md](docs/ANDROID.md): the Android app — building the APK, touch input, the soft keyboard, graphics on a phone, device-run notes
-- [MECHANICS.md](docs/MECHANICS.md): every tuning number and where it comes from
-- [ENGINE-GAPS.md](docs/ENGINE-GAPS.md): engine API that's still missing
-- [TEAMCREATE.md](docs/TEAMCREATE.md): Team Create
-- [PROFILING.md](docs/PROFILING.md): profiler captures and the CLI that reads them
-- [MATERIALS.md](docs/MATERIALS.md): where material textures come from
-- [STUDIO-PANELS.md](docs/STUDIO-PANELS.md): panels and pop-out windows
-- [UI-PARITY.md](docs/UI-PARITY.md): how the UI was matched to Studio
-
-## Not affiliated with Roblox
-
-rustudio is an independent project. It is not made, endorsed or supported
-by Roblox Corporation. "Roblox" and "Roblox Studio" are trademarks of Roblox
-Corporation.
-
-This repository doesn't redistribute Roblox Studio or its content. Studio's
-built-in content is downloaded from Roblox's own CDN onto your machine on
-first launch.
-
-## License
-
-MIT OR Apache-2.0, at your option. Vendored crates in `vendor/` keep their
-own licences.
+Third-party components and their required attribution and license information
+are documented in [`CREDITS.md`](CREDITS.md). The root source license files
+are retained, as are the licenses for vendored dependencies and bundled art.
