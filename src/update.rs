@@ -145,7 +145,7 @@ impl Updater {
                         let (title, subtitle) = match &stage {
                             Stage::Available(r) => ("Update available".to_string(), format!("{ours}  →  {}", r.version)),
                             Stage::Downloading(r) => (format!("Downloading {}", r.version), progress_text(&self.progress)),
-                            Stage::Installed(r) => ("Update ready".to_string(), format!("{} starts when rustudio restarts.", r.version)),
+                            Stage::Installed(r) => ("Update ready".to_string(), format!("{} starts when VØID Studio restarts.", r.version)),
                             Stage::Failed(..) => ("Update failed".to_string(), "Nothing was changed.".to_string()),
                             _ => unreachable!(),
                         };
@@ -269,7 +269,7 @@ fn agent() -> ureq::Agent {
         ureq::Agent::config_builder()
             .timeout_global(Some(Duration::from_secs(600)))
             .timeout_connect(Some(Duration::from_secs(10)))
-            .user_agent(concat!("rustudio/", env!("CARGO_PKG_VERSION")))
+            .user_agent(concat!("VØID-Studio/", env!("CARGO_PKG_VERSION")))
             .build(),
     )
 }
@@ -379,7 +379,7 @@ fn check() -> Result<Option<Release>, String> {
     let sums = assets.iter().find(|(n, _)| n == "SHA256SUMS").map(|(_, u)| u.clone());
     Ok(Some(Release {
         version: tag.trim_start_matches('v').to_string(),
-        page: feed["html_url"].as_str().unwrap_or("https://github.com/rippelz/rustudio/releases").to_string(),
+        page: feed["html_url"].as_str().unwrap_or("https://github.com/anonymoustools-crypto/V-id-studio/releases").to_string(),
         asset,
         sums,
     }))
