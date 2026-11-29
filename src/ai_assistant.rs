@@ -65,12 +65,11 @@ pub fn show(ctx: &egui::Context) {
             Err(error) => s.transcript.push((false, format!("Gemini error: {error}"))),
         }
     }
-    egui::TopBottomPanel::top("void_ai_access").show(ctx, |ui| {
-        ui.horizontal(|ui| {
+    egui::Area::new(egui::Id::new("void_ai_access"))
+        .anchor(egui::Align2::RIGHT_TOP, egui::vec2(-12.0, 42.0))
+        .show(ctx, |ui| {
             if ui.button(RichText::new("✦ VØID AI").strong()).clicked() { s.open = !s.open; }
-            ui.label(RichText::new("Gemini-powered game assistant").weak());
         });
-    });
     if !s.open { return; }
     let mut open = true;
     egui::Window::new("VØID AI Assistant").open(&mut open).default_width(480.0).default_height(560.0)
