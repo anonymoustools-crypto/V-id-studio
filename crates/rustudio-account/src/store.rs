@@ -127,22 +127,31 @@ impl PublishKeyStore {
         entry(user)
     }
 
-    pub fn save(key: &str) -> Result<()> {
-        Self::entry(API_KEY_USER)?.set_password(key.trim())?;
+    pub fn save(key: &str) -> Result<()> { Self::save_named(API_KEY_USER, key) }
+
+    /// Store an API key under an application-specific keychain account.
+    pub fn save_named(user: &str, key: &str) -> Result<()> {
+        Self::entry(user)?.set_password(key.trim())?;
         Ok(())
     }
 
     /// The saved publishing key, if any.
-    pub fn load() -> Result<Option<String>> {
-        match Self::entry(API_KEY_USER)?.get_password() {
+    pub fn load() -> Result<Option<String>> { Self::load_named(API_KEY_USER) }
+
+    /// Load a secret from the OS keychain / Android Keystore.
+    pub fn load_named(user: &str) -> Result<Option<String>> {
+        match Self::entry(user)?.get_password() {
             Ok(s) => Ok(Some(s).filter(|k| !k.trim().is_empty())),
             Err(keyring::Error::NoEntry) => Ok(None),
             Err(e) => Err(e.into()),
         }
     }
 
-    pub fn clear() -> Result<()> {
-        match Self::entry(API_KEY_USER)?.delete_credential() {
+    pub fn clear() -> Result<()> { Self::clear_named(API_KEY_USER) }
+
+    /// Remove an application-specific keychain entry.
+    pub fn clear_named(user: &str) -> Result<()> {
+        match Self::entry(user)?.delete_credential() {
             Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
             Err(e) => Err(e.into()),
         }
