@@ -16,6 +16,7 @@ struct State {
     prompt: String,
     transcript: Vec<(bool, String)>,
     busy: bool,
+    testing: bool,
     tx: mpsc::Sender<Result<String, String>>,
     rx: mpsc::Receiver<Result<String, String>>,
 }
@@ -35,6 +36,7 @@ impl State {
             prompt: String::new(),
             transcript: Vec::new(),
             busy: false,
+            testing: false,
             tx,
             rx,
         }
@@ -148,11 +150,19 @@ pub fn show(ctx: &egui::Context) {
 
     while let Ok(result) = s.rx.try_recv() {
         s.busy = false;
-        match result {
-            Ok(answer) => s.transcript.push((false, answer)),
-            Err(error) => s
-                .transcript
-                .push((false, format!("Gemini error: {error}"))),
+        if s.testing {
+            s.testing = false;
+            s.key_status = match result {
+                Ok(_) => "✓ Gemini connection successful. Your saved API key works.".into(),
+                Err(error) => format!("✕ Gemini connection failed: {error}"),
+            };
+        } else {
+            match result {
+                Ok(answer) => s.transcript.push((false, answer)),
+                Err(error) => s
+                    .transcript
+                    .push((false, format!("Gemini error: {error}"))),
+            }
         }
         if s.transcript.len() > 24 {
             let remove = s.transcript.len() - 24;
@@ -214,12 +224,13 @@ pub fn show(ctx: &egui::Context) {
                     if s.key_input.trim().is_empty() {
                         s.key_status = "Enter an API key before saving.".into();
                     } else {
-                        match rustudio_account::PublishKeyStore::save_named(KEY_USER, &s.key_input) {
+                        let key_to_save = s.key_input.trim().to_string();
+                        match rustudio_account::PublishKeyStore::save_named(KEY_USER, &key_to_save) {
                             Ok(()) => {
                                 match rustudio_account::PublishKeyStore::load_named(KEY_USER) {
                                     Ok(Some(saved)) if !saved.trim().is_empty() => {
                                         s.key_input.clear();
-                                        s.key_status = "API key saved and verified. It is hidden for security and will load automatically when you send a message.".into();
+                                        s.key_status = "✓ API key SAVED and verified. Hidden for security; it will load automatically.".into();
                                     }
                                     Ok(_) => {
                                         s.key_status = "Save returned success, but the key could not be read back. Storage may not be persistent on this device.".into();
@@ -243,7 +254,47 @@ pub fn show(ctx: &egui::Context) {
                     }
                 }
             });
-            ui.label(RichText::new(&s.key_status).weak().small());
+            ui.horizontal(|ui| {
+                let status_color = if s.key_status.starts_with('✓') {
+                    egui::Color32::from_rgb(80, 200, 120)
+                } else if s.key_status.starts_with('✕') || s.key_status.starts_with("Could not") {
+                    egui::Color32::from_rgb(230, 100, 100)
+                } else {
+                    ui.visuals().weak_text_color()
+                };
+                ui.label(RichText::new(&s.key_status).color(status_color).small());
+            });
+            ui.horizontal(|ui| {
+                let can_test = !s.busy;
+                if ui.add_enabled(can_test, egui::Button::new("Test Connection")).clicked() {
+                    let key = if !s.key_input.trim().is_empty() {
+                        Some(s.key_input.trim().to_string())
+                    } else {
+                        match rustudio_account::PublishKeyStore::load_named(KEY_USER) {
+                            Ok(Some(key)) if !key.trim().is_empty() => Some(key),
+                            Ok(_) => {
+                                s.key_status = "No saved key. Enter and save your Gemini API key first.".into();
+                                None
+                            }
+                            Err(e) => {
+                                s.key_status = format!("Secure storage error: {e}");
+                                None
+                            }
+                        }
+                    };
+                    if let Some(key) = key {
+                        s.key_status = "Testing Gemini connection…".into();
+                        s.busy = true;
+                        s.testing = true;
+                        request(
+                            key,
+                            vec![(true, "Reply with the words: Connection successful.".into())],
+                            s.tx.clone(),
+                            ctx.clone(),
+                        );
+                    }
+                }
+            });
             ui.separator();
 
             let chat_height = (ui.available_height() - 150.0).max(100.0);
