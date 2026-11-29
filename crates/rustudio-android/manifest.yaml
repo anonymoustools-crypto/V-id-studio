@@ -65,7 +65,7 @@ android:
       - name: android.hardware.sensor.gyroscope
         required: false
     application:
-      label: rustudio
+      label: VØID Studio
       theme: "@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen"
       activities:
         - # The editor is a landscape tool; a place's
