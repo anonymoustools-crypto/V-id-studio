@@ -174,9 +174,12 @@ pub fn show(ctx: &egui::Context) {
     }
 
     let mut open = true;
+    // Keep the assistant strictly inside the actual Android/editor viewport.
+    // A 280x320 minimum can exceed short or narrow phone viewports and cause
+    // egui's window layout to fight the mobile surface when the panel opens.
     let available = ctx.content_rect();
-    let width = (available.width() - 20.0).clamp(280.0, 520.0);
-    let height = (available.height() - 24.0).clamp(320.0, 620.0);
+    let width = (available.width() - 16.0).max(160.0).min(520.0);
+    let height = (available.height() - 16.0).max(180.0).min(620.0);
 
     egui::Window::new("VØID AI Assistant")
         .open(&mut open)
