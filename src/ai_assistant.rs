@@ -102,6 +102,20 @@ pub fn show(ctx: &egui::Context) {
                 if s.busy { ui.spinner(); ui.label("Gemini is thinking…"); }
             });
             ui.separator();
+            ui.horizontal_wrapped(|ui| {
+                if ui.button("Luau Generator").clicked() {
+                    s.prompt = "Write a complete Roblox Luau script for this feature. Include where the Script or LocalScript belongs, explain important parts, and avoid deprecated APIs: ".into();
+                }
+                if ui.button("Fix Script").clicked() {
+                    s.prompt = "Review this Roblox Luau script, identify bugs, then return a corrected complete version and explain the fixes. Script and error: ".into();
+                }
+                if ui.button("Build Game Plan").clicked() {
+                    s.prompt = "Help me design a Roblox game. Give me a practical step-by-step plan, required objects, scripts, and Explorer hierarchy: ".into();
+                }
+                if ui.button("Object Builder").clicked() {
+                    s.prompt = "Generate Roblox Luau code that creates the requested game objects using safe, documented Instance APIs. Explain where to run it; do not execute it: ".into();
+                }
+            });
             ui.add(TextEdit::multiline(&mut s.prompt).desired_rows(3).hint_text("Describe your game or ask for a Luau script…"));
             let ready = !s.busy && !s.prompt.trim().is_empty();
             if ui.add_enabled(ready, egui::Button::new("Send to Gemini")).clicked() {
