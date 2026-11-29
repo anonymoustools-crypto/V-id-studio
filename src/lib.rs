@@ -31,6 +31,7 @@ pub mod luau_intel;
 pub mod ui_pointer;
 pub mod update;
 pub mod account_ui;
+pub mod ai_assistant;
 pub mod char_builder;
 pub mod ribbon_quick;
 #[cfg(target_os = "macos")]
