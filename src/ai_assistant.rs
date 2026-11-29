@@ -5,7 +5,6 @@ use egui::{RichText, TextEdit};
 use serde_json::{json, Value};
 
 const MODEL: &str = "gemini-2.5-flash";
-const SERVICE: &str = "rustudio";
 const KEY_USER: &str = "void-gemini-api-key";
 
 struct State {
@@ -34,16 +33,16 @@ static STATE: OnceLock<Mutex<State>> = OnceLock::new();
 
 fn state() -> &'static Mutex<State> { STATE.get_or_init(|| Mutex::new(State::new())) }
 
-fn request(key: String, prompt: String, tx: mpsc::Sender<Result<String, String>>) {
+fn request(key: String, prompt: String, tx: mpsc::Sender<Result<String, String>>, ctx: egui::Context) {
     std::thread::spawn(move || {
-        let url = format!("https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent?key={key}");
+        let url = format!("https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent");
         let body = json!({
             "system_instruction": { "parts": [{ "text": "You are VØID AI Assistant inside a Roblox game editor. Help create games and write Roblox Luau. Explain assumptions briefly. Return code in fenced code blocks when useful. Never claim code was applied. Do not provide exploit, credential theft, or anti-cheat bypass code." }] },
             "contents": [{ "role": "user", "parts": [{ "text": prompt }] }],
             "generationConfig": { "temperature": 0.7, "maxOutputTokens": 4096 }
         });
         let result = (|| -> Result<String, String> {
-            let response = ureq::post(&url).send_json(&body).map_err(|e| format!("Gemini request failed: {e}"))?;
+            let response = ureq::post(&url).header("x-goog-api-key", &key).send_json(&body).map_err(|e| format!("Gemini request failed: {e}"))?;
             let value: Value = response.into_body().read_json().map_err(|e| format!("Gemini response could not be read: {e}"))?;
             if let Some(message) = value.get("error").and_then(|e| e.get("message")).and_then(Value::as_str) {
                 return Err(message.to_string());
@@ -52,6 +51,7 @@ fn request(key: String, prompt: String, tx: mpsc::Sender<Result<String, String>>
                 .map(str::to_owned).ok_or_else(|| "Gemini returned no text. Check model access and API quota.".to_string())
         })();
         let _ = tx.send(result);
+        ctx.request_repaint();
     });
 }
 
@@ -119,7 +119,7 @@ pub fn show(ctx: &egui::Context) {
                 if !key.is_empty() {
                     s.transcript.push((true, prompt.clone()));
                     s.busy = true;
-                    request(key, prompt, s.tx.clone());
+                    request(key, prompt, s.tx.clone(), ctx.clone());
                 }
             }
             ui.label(RichText::new("AI output is a draft only. Review code before adding it to your project.").weak().small());
