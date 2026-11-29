@@ -45,13 +45,13 @@ fn should_show_startup_dialog() -> bool {
 }
 
 fn show_startup_error(error: &eframe::Error) {
-    let mut body = format!("RusTudio could not start:\n\n{error}");
+    let mut body = format!("VØID Studio could not start:\n\n{error}");
     if let Some(log_path) = rustudio_core::diagnostics::path() {
         body.push_str(&format!("\n\nDiagnostic log:\n{}", log_path.display()));
     }
     rfd::MessageDialog::new()
         .set_level(rfd::MessageLevel::Error)
-        .set_title("RusTudio failed to start")
+        .set_title("VØID Studio failed to start")
         .set_description(&body)
         .set_buttons(rfd::MessageButtons::Ok)
         .show();
