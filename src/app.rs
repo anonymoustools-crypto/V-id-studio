@@ -3112,6 +3112,7 @@ impl RustudioApp {
             ed.account_window(&ctx);
             ed.cloud_windows(&ctx);
             ed.mcp_windows(&ctx);
+            crate::ai_assistant::show(&ctx);
             ed.file_sync_popover_ui(&ctx);
             ed.mcp_tick(&ctx);
             if ed.harness.run.screenshot.is_some() {
@@ -3378,6 +3379,7 @@ impl RustudioApp {
         }
         ed.cloud_windows(&ctx);
         ed.mcp_windows(&ctx);
+            crate::ai_assistant::show(&ctx);
         ed.file_sync_popover_ui(&ctx);
         self.watchdog.stage("dock UI", "harness and screenshot readback");
         self.finish_frame(&ctx, frame_start, dt);
