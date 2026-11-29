@@ -173,7 +173,7 @@ pub fn show(ctx: &egui::Context) {
         return;
     }
 
-    let mut open = true;
+    let mut close_requested = false;
     // Keep the assistant strictly inside the actual Android/editor viewport.
     // A 280x320 minimum can exceed short or narrow phone viewports and cause
     // egui's window layout to fight the mobile surface when the panel opens.
@@ -181,15 +181,19 @@ pub fn show(ctx: &egui::Context) {
     let width = (available.width() - 16.0).max(160.0).min(520.0);
     let height = (available.height() - 16.0).max(180.0).min(620.0);
 
-    egui::Window::new("VØID AI Assistant")
-        .open(&mut open)
-        .default_width(width)
-        .default_height(height)
-        .resizable(true)
-        .show(ctx, |ui| {
+    // Use a true modal overlay on Android. A floating Window can allow
+    // touch events outside its allocated content to reach the editor below;
+    // on a phone that can activate Studio navigation (including Back to Start).
+    // The modal backdrop consumes those touches until the user closes the panel.
+    egui::Modal::new(egui::Id::new("void_ai_assistant_modal")).show(ctx, |ui| {
+            ui.set_max_width(width);
+            ui.set_max_height(height);
             ui.horizontal(|ui| {
                 ui.heading("Gemini");
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if ui.small_button("Close").clicked() {
+                        close_requested = true;
+                    }
                     if ui.small_button("Clear chat").clicked() && !s.busy {
                         s.transcript.clear();
                     }
@@ -343,5 +347,7 @@ pub fn show(ctx: &egui::Context) {
             );
         });
 
-    s.open = open;
+    if close_requested {
+        s.open = false;
+    }
 }
