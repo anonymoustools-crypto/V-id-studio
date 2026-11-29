@@ -5,7 +5,7 @@ use std::sync::{mpsc, Mutex, OnceLock};
 use egui::{RichText, TextEdit};
 use serde_json::{json, Value};
 
-const MODEL: &str = "gemini-2.5-flash";
+const MODEL: &str = "gemini-3.8-flash";
 const KEY_USER: &str = "void-gemini-api-key";
 const MAX_HISTORY: usize = 12;
 
@@ -75,7 +75,6 @@ fn request(
             },
             "contents": contents,
             "generationConfig": {
-                "temperature": 0.7,
                 "maxOutputTokens": 4096
             }
         });
@@ -84,7 +83,20 @@ fn request(
             let response = ureq::post(&url)
                 .header("x-goog-api-key", &key)
                 .send_json(&body)
-                .map_err(|e| format!("Gemini request failed: {e}"))?;
+                .map_err(|e| match e {
+                    ureq::Error::StatusCode(code) => {
+                        let detail = match code {
+                            400 => "The request was rejected. Check the model and request format.",
+                            401 | 403 => "The API key was rejected or does not have Gemini API access.",
+                            404 => "The selected Gemini model or endpoint was not found.",
+                            429 => "Gemini API quota or rate limit reached. Check your AI Studio usage.",
+                            500..=599 => "Google Gemini is temporarily unavailable. Try again later.",
+                            _ => "Check your API key, network connection, and Gemini API access.",
+                        };
+                        format!("Gemini HTTP {code}: {detail}")
+                    }
+                    other => format!("Gemini network/request error: {other}"),
+                })?;
 
             let value: Value = response
                 .into_body()
@@ -197,8 +209,18 @@ pub fn show(ctx: &egui::Context) {
                     } else {
                         match rustudio_account::PublishKeyStore::save_named(KEY_USER, &s.key_input) {
                             Ok(()) => {
-                                s.key_input.clear();
-                                s.key_status = "Gemini API key saved securely.".into();
+                                match rustudio_account::PublishKeyStore::load_named(KEY_USER) {
+                                    Ok(Some(saved)) if !saved.trim().is_empty() => {
+                                        s.key_input.clear();
+                                        s.key_status = "API key saved and verified. It is hidden for security and will load automatically when you send a message.".into();
+                                    }
+                                    Ok(_) => {
+                                        s.key_status = "Save returned success, but the key could not be read back. Storage may not be persistent on this device.".into();
+                                    }
+                                    Err(e) => {
+                                        s.key_status = format!("Key save was accepted, but verification failed: {e}");
+                                    }
+                                }
                             }
                             Err(e) => s.key_status = format!("Could not save key: {e}"),
                         }
@@ -206,7 +228,10 @@ pub fn show(ctx: &egui::Context) {
                 }
                 if ui.button("Clear saved key").clicked() {
                     match rustudio_account::PublishKeyStore::clear_named(KEY_USER) {
-                        Ok(()) => s.key_status = "Saved Gemini API key cleared.".into(),
+                        Ok(()) => {
+                            s.key_input.clear();
+                            s.key_status = "Saved Gemini API key cleared.".into();
+                        },
                         Err(e) => s.key_status = format!("Could not clear key: {e}"),
                     }
                 }
