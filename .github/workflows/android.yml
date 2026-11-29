@@ -9,7 +9,7 @@ name: Android
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, feature/void-ai-assistant]
     # A v* tag (ci.yml's release) also gets the release APKs; path filters
     # don't apply to tag pushes.
     tags: ["v*"]
